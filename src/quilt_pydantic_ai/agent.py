@@ -65,16 +65,14 @@ class QuiltAgent:
         self,
         sheet: Sheet,
         system_prompt: str | None = None,
-        model: str = "gpt-4o",
+        model: Any = "openai:gpt-4o",
     ) -> None:
         self.sheet = sheet
         self.engine = ReactiveEngine(sheet)
         self.system_prompt = system_prompt or (
             f"You are an agent that can read and modify a Quilt sheet "
             f"named '{sheet.name}'. The sheet has these cells: "
-            f"{[c.path for c in sheet.cells]}. "
-            f"You can use the tools get_cell, set_cell, and compute "
-            f"to interact with the sheet."
+            f"{[c.path for c in sheet.cells]}."
         )
         self.model = model
         self._history: list[dict[str, Any]] = []
@@ -104,7 +102,7 @@ class QuiltAgent:
             from pydantic_ai import Agent
             agent = Agent(
                 model=self.model,
-                result_type=AgentResponse,
+                output_type=AgentResponse,
                 system_prompt=self.system_prompt,
             )
             snapshot = self.engine.snapshot()
@@ -115,7 +113,7 @@ class QuiltAgent:
                 f"compute something, explain your reasoning."
             )
             result = await agent.run(prompt)
-            return result.data
+            return result.output
         except ImportError:
             # Fallback when pydantic-ai is not installed
             return AgentResponse(

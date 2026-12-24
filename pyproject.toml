@@ -11,7 +11,7 @@ license = { text = "Apache-2.0" }
 requires-python = ">=3.11"
 dependencies = [
     "pydantic>=2.5",
-    "pydantic-ai>=0.0.14",
+    "pydantic-ai>=1.0",
     "typing-extensions>=4.9",
 ]
 

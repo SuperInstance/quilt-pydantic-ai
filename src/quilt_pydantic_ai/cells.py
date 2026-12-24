@@ -22,6 +22,7 @@ import inspect
 from enum import Enum
 from typing import Any, Callable, Generic, TypeVar, Union
 from pydantic import BaseModel, Field, field_validator
+from pydantic.json_schema import SkipJsonSchema
 
 T = TypeVar("T")
 
@@ -56,7 +57,7 @@ class Cell(BaseModel, Generic[T]):
     depends_on: list[str] = Field(default_factory=list)
     description: str | None = None
     tags: list[str] = Field(default_factory=list)
-    value_type: type | None = None  # Optional type annotation for runtime checking
+    value_type: SkipJsonSchema[type | None] = None  # Optional type annotation for runtime checking
 
     class Config:
         """Pydantic config — allow arbitrary types for formula functions."""
