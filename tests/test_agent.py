@@ -74,8 +74,10 @@ def test_agent_add_cell():
     assert agent.get("b") == 2
 
 
-def test_agent_ask_fallback():
+def test_agent_ask_fallback(monkeypatch):
     """ask() returns a fallback when pydantic-ai is not installed."""
+    import sys
+    monkeypatch.setitem(sys.modules, "pydantic_ai", None)  # makes the import fail
     sheet = Sheet(name="t", cells=[
         ValueCell(path="a", value=1),
     ])
@@ -83,3 +85,19 @@ def test_agent_ask_fallback():
     import asyncio
     response = asyncio.run(agent.ask("What is a?"))
     assert "Pydantic-AI" in response.answer or "answer" in response.answer.lower()
+
+
+def test_agent_ask_through_pydantic_ai():
+    """ask() works against the installed pydantic-ai, with a stand-in model."""
+    import asyncio
+    from pydantic_ai.models.test import TestModel
+
+    sheet = Sheet(name="t", cells=[ValueCell(path="a", value=1)])
+    agent = QuiltAgent(sheet, model=TestModel(custom_output_args={"answer": "a is 1"}))
+    assert asyncio.run(agent.ask("What is a?")).answer == "a is 1"
+
+
+def test_sheet_json_schema():
+    """The README promises a JSON schema for a sheet."""
+    sheet = Sheet(name="t", cells=[ValueCell(path="a", value=1)])
+    assert "properties" in sheet.model_json_schema()

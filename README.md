@@ -18,7 +18,7 @@
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](./LICENSE)
 [![version](https://img.shields.io/badge/version-0.1.0-orange.svg)](./pyproject.toml)
 [![python](https://img.shields.io/badge/python-%3E%3D3.11-blue.svg)](./pyproject.toml)
-[![tests](https://img.shields.io/badge/tests-19%2F19%20passing-brightgreen.svg)](./tests)
+[![tests](https://img.shields.io/badge/tests-pytest-brightgreen.svg)](./tests)
 [![pydantic](https://img.shields.io/badge/pydantic-v2-blue.svg)](https://docs.pydantic.dev/)
 [![pydantic--ai](https://img.shields.io/badge/pydantic--ai-ready-purple.svg)](https://github.com/pydantic/pydantic-ai)
 
@@ -51,7 +51,7 @@ The Pydantic-AI version emphasizes:
 - **Type safety** — every cell is a Pydantic model. You can't put a string in an int cell. You can't have a formula without dependencies. The schema is the contract.
 - **Validation** — invalid sheets fail at construction time, not at runtime.
 - **Serialization** — sheets serialize to JSON for federation, persistence, and sharing.
-- **Agent integration** — sheets are LLM-callable. An agent can read a sheet, ask about cells, and use the reactive engine to compute answers.
+- **Agent integration** — `QuiltAgent` puts a snapshot of the sheet into the prompt and returns a typed answer. Giving the model tools to read and set cells is not built yet.
 
 The polyformalism insight: **Pydantic is to Pydantic-AI what Fortran was to Tutor.** Both are the "trusted" layer beneath a higher-level authoring system. Both provide type safety and validation. Both let the higher layer be declarative.
 
@@ -113,7 +113,9 @@ sheet.cells.append(
     )
 )
 
-agent = QuiltAgent(sheet)
+from quilt_pydantic_ai import QuiltAgent
+
+agent = QuiltAgent(sheet)  # needs OPENAI_API_KEY
 response = await agent.ask("Should I save more?")
 print(response.answer)
 ```
@@ -124,16 +126,16 @@ print(response.answer)
 agent = QuiltAgent(
     sheet,
     system_prompt="You are a budget advisor. Use the sheet to compute answers.",
-    model="gpt-4o",
+    model="openai:gpt-4o",
 )
 
 response = await agent.ask(
     "If I increase my income by 10%, what would my savings rate be?"
 )
-# Agent uses the sheet's reactive engine to compute the answer
+# The model is shown a snapshot of the sheet; it cannot change cells
 print(response.answer)
-print(response.touched_cells)  # cells the agent read
-print(response.reasoning)      # chain of thought
+print(response.touched_cells)  # cells the model says it used
+print(response.reasoning)      # the model's own explanation
 ```
 
 ### 6. Schema generation
@@ -247,20 +249,16 @@ This is for you.
 
 ## ✦ Try it right now
 
-```bash
-# Install
-pip install quilt-pydantic-ai
-# Optional: install pydantic-ai for the LLM features
-pip install pydantic-ai
+Not on PyPI yet, so install from a clone (Python 3.11 or newer):
 
-# Run the tests
+```bash
 git clone https://github.com/SuperInstance/quilt-pydantic-ai
 cd quilt-pydantic-ai
 pip install -e ".[dev]"
 pytest tests/
 ```
 
-Or browse the [live polyformalism page](https://superinstance.dev/polyformalism.html) (coming soon) to see all 12 languages.
+Or read the [polyformalism page](https://superinstance.dev/polyformalism.html), which compares the languages.
 
 ## ✦ License
 

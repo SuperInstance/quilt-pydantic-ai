@@ -11,7 +11,7 @@ setup(
         "pydantic>=2.5",
     ],
     extras_require={
-        "ai": ["pydantic-ai>=0.0.14"],
+        "ai": ["pydantic-ai>=1.0"],
     },
     license="Apache-2.0",
 )
